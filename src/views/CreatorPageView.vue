@@ -77,9 +77,9 @@ function join(tier: Tier) {
     void member.load()
   }
   if (current && current.purchase.type === 'subscription') {
-    bzr.monetization.purchases.openPopup({ purchaseId: current.purchase.id }, onClose)
+    bzr.market.purchases.openPopup({ purchaseId: current.purchase.id }, onClose)
   } else {
-    bzr.monetization.purchases.openPopup({ productId: tier.id }, onClose)
+    bzr.market.purchases.openPopup({ productId: tier.id }, onClose)
   }
 }
 

@@ -1,12 +1,6 @@
 import { ref, type Ref } from 'vue'
 import { defineStore } from 'pinia'
-import {
-  ProductRepeatInterval,
-  SendNotification,
-  type MonetizationStatus,
-  type Sale,
-  type User,
-} from '@bzr/bazaar'
+import { ProductRepeatInterval, SendNotification, type Sale, type User } from '@bzr/bazaar'
 import { bzr, bzrNotifications } from '@/bazaar'
 import { ensureCreatorSetup, mine, POST_IMAGES_DIR, PUBLIC_DIR } from '@/lib/data'
 import { ACTIVE_STATUSES, listPages, loadTiers, type Tier } from '@/lib/posts'
@@ -23,20 +17,21 @@ export type PostDraft = {
 
 /** The signed-in user as a creator */
 export const useStudioStore = defineStore('studio', () => {
-  const status: Ref<MonetizationStatus> = ref({ canMonetize: false, paymentsEnabled: false })
+  /** Can create tiers and get paid; if not, Bazaar's market popup shows what's missing */
+  const canSell = ref(false)
   const pages: Ref<Page[]> = ref([])
   const loaded = ref(false)
 
   async function load() {
     await ensureCreatorSetup()
-    const [s, p] = await Promise.all([bzr.monetization.status(), listPages(mine.pages)])
-    status.value = s
+    const [s, p] = await Promise.all([bzr.market.canSell(), listPages(mine.pages)])
+    canSell.value = s
     pages.value = p
     loaded.value = true
   }
 
   async function refreshStatus() {
-    status.value = await bzr.monetization.status()
+    canSell.value = await bzr.market.canSell()
   }
 
   async function createPage(input: { name: string; slug: string; tagline: string }) {
@@ -79,7 +74,7 @@ export const useStudioStore = defineStore('studio', () => {
     const posts = await mine.posts.getAll({ pageId })
     for (const post of posts) await deletePost(post.id)
     for (const tier of await loadTiers(me.id, pageId)) {
-      await bzr.monetization.products.delete(tier.id)
+      await bzr.market.products.delete(tier.id)
     }
     await mine.followers.deleteAll({ pageId })
     const coverFileId = pages.value.find((p) => p.id === pageId)?.coverFileId
@@ -93,7 +88,7 @@ export const useStudioStore = defineStore('studio', () => {
     pageId: string,
     input: { name: string; description: string; costInCents: number },
   ) {
-    const tier = await bzr.monetization.products.create({
+    const tier = await bzr.market.products.create({
       ...input,
       repeatInterval: ProductRepeatInterval.MONTH,
       group: pageId,
@@ -164,7 +159,7 @@ export const useStudioStore = defineStore('studio', () => {
   }
 
   async function listSales(pageId: string): Promise<Sale[]> {
-    return bzr.monetization.sales.list({ group: pageId })
+    return bzr.market.sales.list({ group: pageId })
   }
 
   /** Tell members and followers about a new post */
@@ -194,7 +189,7 @@ export const useStudioStore = defineStore('studio', () => {
   }
 
   return {
-    status,
+    canSell,
     pages,
     loaded,
     load,

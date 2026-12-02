@@ -42,7 +42,7 @@ async function load() {
 }
 
 function manage(purchase: Purchase) {
-  bzr.monetization.purchases.openPopup({ purchaseId: purchase.id }, () => void load())
+  bzr.market.purchases.openPopup({ purchaseId: purchase.id }, () => void load())
 }
 
 onMounted(load)

@@ -62,9 +62,9 @@ async function reload() {
 function unlock(tier: Tier) {
   const current = membership.value
   if (current && current.purchase.type === 'subscription') {
-    bzr.monetization.purchases.openPopup({ purchaseId: current.purchase.id }, () => void reload())
+    bzr.market.purchases.openPopup({ purchaseId: current.purchase.id }, () => void reload())
   } else {
-    bzr.monetization.purchases.openPopup({ productId: tier.id }, () => void reload())
+    bzr.market.purchases.openPopup({ productId: tier.id }, () => void reload())
   }
 }
 

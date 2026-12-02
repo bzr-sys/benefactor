@@ -23,7 +23,7 @@ export type PostView = {
 
 /** Active tiers of a page, cheapest first, with the viewer's purchases attached */
 export async function loadTiers(creatorId: string, pageId: string): Promise<Tier[]> {
-  const tiers = await bzr.monetization.products.list({ sellerId: creatorId, group: pageId })
+  const tiers = await bzr.market.products.list({ sellerId: creatorId, group: pageId })
   return tiers.sort((a, b) => a.costInCents - b.costInCents)
 }
 
