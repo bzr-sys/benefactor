@@ -12,7 +12,7 @@ export const useMemberStore = defineStore('member', () => {
   const following: Ref<Following[]> = ref([])
 
   async function load() {
-    const [p, f] = await Promise.all([bzr.monetization.purchases.list(), mine.following.getAll()])
+    const [p, f] = await Promise.all([bzr.market.purchases.list(), mine.following.getAll()])
     purchases.value = p
     following.value = f
   }

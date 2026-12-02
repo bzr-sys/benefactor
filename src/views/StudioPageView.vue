@@ -121,7 +121,7 @@ async function addTier() {
 async function saveTier() {
   if (!editing.value) return
   const { id, name, description } = editing.value
-  await bzr.monetization.products.update(id, { name: name.trim(), description: description.trim() })
+  await bzr.market.products.update(id, { name: name.trim(), description: description.trim() })
   const tier = tiers.value.find((t) => t.id === id)
   if (tier) Object.assign(tier, { name: name.trim(), description: description.trim() })
   editing.value = undefined
@@ -134,7 +134,7 @@ async function archiveTier(tier: Tier) {
     )
   )
     return
-  await bzr.monetization.products.delete(tier.id)
+  await bzr.market.products.delete(tier.id)
   tiers.value = tiers.value.filter((t) => t.id !== tier.id)
 }
 
@@ -371,22 +371,13 @@ watch(pageId, load, { immediate: true })
 
         <form class="card flex flex-[1_1_320px] flex-col gap-4 p-5" @submit.prevent="addTier">
           <h2 class="text-lg font-bold">Add a tier</h2>
-          <p v-if="!studio.status.canMonetize" class="text-[15px] text-body">
-            Tiers need a Bazaar Creator plan.
+          <p v-if="!studio.canSell" class="text-[15px] text-body">
+            Tiers need selling set up in Bazaar.
             <RouterLink :to="{ name: 'studio' }" class="text-accent hover:underline"
               >Set it up</RouterLink
             >
           </p>
-          <p v-else-if="!studio.status.paymentsEnabled" class="text-[15px] text-body">
-            Nobody can join until your payout account is set up.
-            <RouterLink :to="{ name: 'studio' }" class="text-accent hover:underline"
-              >Finish setup</RouterLink
-            >
-          </p>
-          <fieldset
-            :disabled="!studio.status.canMonetize || savingTier"
-            class="flex flex-col gap-4"
-          >
+          <fieldset :disabled="!studio.canSell || savingTier" class="flex flex-col gap-4">
             <div>
               <label for="tier-name" class="label">Name</label>
               <input

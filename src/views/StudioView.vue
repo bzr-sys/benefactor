@@ -26,7 +26,7 @@ watch(name, (n) => {
 })
 
 function setUpPayments() {
-  bzr.monetization.openPopup(() => void studio.refreshStatus())
+  bzr.market.openPopup(() => void studio.refreshStatus())
 }
 
 async function createPage() {
@@ -63,44 +63,11 @@ onMounted(() => studio.load())
     <h1 class="text-[28px] font-extrabold tracking-tight">Creator studio</h1>
     <div v-if="!studio.loaded" class="flex justify-center py-16"><LoaderSVG width="32px" /></div>
     <template v-else>
-      <section
-        v-if="!studio.status.canMonetize || !studio.status.paymentsEnabled"
-        class="card p-6"
-        aria-labelledby="setup-heading"
-      >
+      <section v-if="!studio.canSell" class="card p-6" aria-labelledby="setup-heading">
         <h2 id="setup-heading" class="text-lg font-bold">Get ready to earn</h2>
         <p class="mt-1 text-body">
-          You can post and gain followers right away. To sell memberships, finish these steps in
-          Bazaar.
+          You can post and gain followers right away. To sell memberships, set up selling in Bazaar.
         </p>
-        <ol class="mt-4 flex flex-col gap-2.5">
-          <li class="flex items-center gap-3">
-            <span
-              class="flex h-7 w-7 items-center justify-center rounded-full"
-              :class="
-                studio.status.canMonetize ? 'bg-accent text-white' : 'border border-edge text-muted'
-              "
-            >
-              <AppIcon v-if="studio.status.canMonetize" name="check" :size="16" />
-              <template v-else>1</template>
-            </span>
-            Bazaar Creator plan
-          </li>
-          <li class="flex items-center gap-3">
-            <span
-              class="flex h-7 w-7 items-center justify-center rounded-full"
-              :class="
-                studio.status.paymentsEnabled
-                  ? 'bg-accent text-white'
-                  : 'border border-edge text-muted'
-              "
-            >
-              <AppIcon v-if="studio.status.paymentsEnabled" name="check" :size="16" />
-              <template v-else>2</template>
-            </span>
-            Payout account with Stripe
-          </li>
-        </ol>
         <button class="btn-primary mt-5" @click="setUpPayments">
           Set up in Bazaar <AppIcon name="external" />
         </button>

@@ -40,9 +40,9 @@ async function load() {
 function unlock(view: PostView, tier: Tier) {
   const purchase = member.activePurchases().find((p) => p.product.group === view.page.id)
   if (purchase && purchase.type === 'subscription') {
-    bzr.monetization.purchases.openPopup({ purchaseId: purchase.id }, () => void load())
+    bzr.market.purchases.openPopup({ purchaseId: purchase.id }, () => void load())
   } else {
-    bzr.monetization.purchases.openPopup({ productId: tier.id }, () => void load())
+    bzr.market.purchases.openPopup({ productId: tier.id }, () => void load())
   }
 }
 
