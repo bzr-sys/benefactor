@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f6f3" />
+    <title>Benefactor: offline</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: system-ui, sans-serif;
+        color: #16161a;
+        background: #f6f6f3;
+        text-align: center;
+      }
+      main {
+        padding: 1.5rem;
+      }
+      svg {
+        width: 72px;
+        height: 72px;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 1rem 0 0.5rem;
+      }
+      p {
+        margin: 0 0 1.5rem;
+        color: #5b5b66;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        padding: 0.6rem 1.2rem;
+        color: #16161a;
+        border: 1px solid #16161a;
+        border-radius: 0.5rem;
+        background: transparent;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+        <rect width="32" height="32" rx="7" fill="#2b4bff" />
+        <path
+          d="M16 25.5s-9.5-5.8-9.5-12.6C6.5 9.6 9 7.5 11.7 7.5c1.8 0 3.4 1 4.3 2.6.9-1.6 2.5-2.6 4.3-2.6 2.7 0 5.2 2.1 5.2 5.4 0 6.8-9.5 12.6-9.5 12.6z"
+          fill="#fff"
+        />
+      </svg>
+      <h1>You're offline</h1>
+      <p>Benefactor needs a connection. It opens again once you're back online.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+      // "online" can fire before requests get through: reload once one does
+      window.addEventListener('online', async () => {
+        for (let i = 0; i < 10; i++) {
+          try {
+            await fetch(location.href, { cache: 'no-store' })
+            return location.reload()
+          } catch {
+            await new Promise((resolve) => setTimeout(resolve, 1000))
+          }
+        }
+      })
+    </script>
+  </body>
+</html>
