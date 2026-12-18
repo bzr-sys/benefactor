@@ -1,6 +1,6 @@
 import { ref, type Ref } from 'vue'
 import { defineStore } from 'pinia'
-import { ProductRepeatInterval, SendNotification, type Sale, type User } from '@bzr/bazaar'
+import { ProductRepeatInterval, type Sale, type User } from '@bzr/bazaar'
 import { bzr, bzrNotifications } from '@/bazaar'
 import { ensureCreatorSetup, mine, POST_IMAGES_DIR, PUBLIC_DIR } from '@/lib/data'
 import { ACTIVE_STATUSES, listPages, loadTiers, type Tier } from '@/lib/posts'
@@ -163,7 +163,7 @@ export const useStudioStore = defineStore('studio', () => {
   }
 
   /** Tell members and followers about a new post */
-  async function notify(page: Page, post: Post, me: User, email: boolean) {
+  async function notify(page: Page, post: Post, me: User) {
     const [sales, followers] = await Promise.all([
       listSales(page.id),
       mine.followers.getAll({ pageId: page.id }),
@@ -175,13 +175,7 @@ export const useStudioStore = defineStore('studio', () => {
     recipients.delete(me.id)
     const message = `${page.name} posted “${post.title}” on Benefactor`.slice(0, 250)
     const results = await Promise.allSettled(
-      [...recipients].map((recipientId) =>
-        bzrNotifications.create({
-          recipientId,
-          message,
-          sendMessage: email ? SendNotification.ALWAYS : SendNotification.NEVER,
-        }),
-      ),
+      [...recipients].map((recipientId) => bzrNotifications.create({ recipientId, message })),
     )
     const failed = results.filter((r) => r.status === 'rejected')
     if (failed.length > 0) console.error('Failed to notify', ...failed.map((r) => String(r.reason)))
