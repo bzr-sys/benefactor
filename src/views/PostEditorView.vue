@@ -22,7 +22,6 @@ const page = computed(() => studio.pages.find((p) => p.id === pageId.value))
 const draft: Ref<PostDraft> = ref({ title: '', teaser: '', body: '' })
 const tiers: Ref<Tier[]> = ref([])
 const notify = ref(true)
-const email = ref(false)
 const loading = ref(true)
 const saving = ref(false)
 const uploading = ref(false)
@@ -89,7 +88,7 @@ async function save() {
     )
     const query: Record<string, string> = { tab: 'posts' }
     if (!postId.value && notify.value) {
-      query.notified = String(await studio.notify(page.value, post, auth.me, email.value))
+      query.notified = String(await studio.notify(page.value, post, auth.me))
     }
     await router.push({ name: 'studio-page', params: { pageId: pageId.value }, query })
   } catch (err) {
@@ -178,15 +177,6 @@ watch([pageId, postId], load, { immediate: true })
         <label class="flex items-center gap-3">
           <input v-model="notify" type="checkbox" class="h-5 w-5 accent-[var(--accent)]" />
           Tell members and followers about this post
-        </label>
-        <label class="flex items-center gap-3" :class="notify ? '' : 'opacity-50'">
-          <input
-            v-model="email"
-            type="checkbox"
-            class="h-5 w-5 accent-[var(--accent)]"
-            :disabled="!notify"
-          />
-          Also send an email
         </label>
       </fieldset>
       <p v-if="error" class="text-[15px] text-[#B42318]" role="alert">{{ error }}</p>
