@@ -23,6 +23,12 @@ async function clearNotifications() {
   notifications.value = []
 }
 
+/** A notification's path is on the app's origin, base included; the router's is without */
+function inApp(path: string) {
+  const base = import.meta.env.BASE_URL
+  return path.startsWith(base) ? `/${path.slice(base.length)}` : path
+}
+
 function toggle(name: 'account' | 'notifications') {
   menu.value = menu.value === name ? '' : name
   if (menu.value === 'notifications') void loadNotifications()
@@ -48,7 +54,8 @@ const links = [
       >
         <span class="inline-block h-[22px] w-[22px] rounded-md bg-accent"></span>Benefactor
       </RouterLink>
-      <nav class="flex flex-wrap items-center gap-1" @keydown.esc="menu = ''">
+      <!-- Menus anchor to the nav's right edge: on phones it wraps, the buttons land anywhere in it -->
+      <nav class="relative flex flex-wrap items-center gap-1" @keydown.esc="menu = ''">
         <RouterLink
           v-for="link in links"
           :key="link.label"
@@ -58,7 +65,7 @@ const links = [
         >
           {{ link.label }}
         </RouterLink>
-        <div class="relative">
+        <div>
           <button
             class="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-paper"
             aria-label="Notifications"
@@ -73,7 +80,7 @@ const links = [
           </button>
           <div
             v-if="menu === 'notifications'"
-            class="card absolute right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] p-2 shadow-lg"
+            class="card absolute right-0 top-full z-20 mt-2 w-80 max-w-[calc(100vw-2rem)] p-2 shadow-lg"
           >
             <div class="flex items-center justify-between px-2 py-1">
               <strong>Notifications</strong>
@@ -89,14 +96,22 @@ const links = [
               Nothing new. Posts from creators you support or follow show up here.
             </p>
             <ul v-else class="max-h-80 overflow-y-auto">
-              <li v-for="n in notifications" :key="n.id" class="rounded-lg px-2 py-2 text-sm">
-                <p>{{ n.message }}</p>
-                <p class="text-muted">{{ formatDate(n.ts) }}</p>
+              <li v-for="n in notifications" :key="n.id">
+                <component
+                  :is="n.path ? RouterLink : 'div'"
+                  :to="n.path ? inApp(n.path) : undefined"
+                  class="block rounded-lg px-2 py-2 text-sm"
+                  :class="{ 'hover:bg-paper': n.path }"
+                  @click="n.path && (menu = '')"
+                >
+                  <p>{{ n.message }}</p>
+                  <p class="text-muted">{{ formatDate(n.ts) }}</p>
+                </component>
               </li>
             </ul>
           </div>
         </div>
-        <div class="relative ml-1">
+        <div class="ml-1">
           <button
             class="rounded-full"
             aria-label="Account"
@@ -105,7 +120,10 @@ const links = [
           >
             <UserAvatar :name="auth.me?.name ?? ''" />
           </button>
-          <div v-if="menu === 'account'" class="card absolute right-0 z-20 mt-2 w-56 p-2 shadow-lg">
+          <div
+            v-if="menu === 'account'"
+            class="card absolute right-0 top-full z-20 mt-2 w-56 p-2 shadow-lg"
+          >
             <div class="px-2 py-1.5">
               <div class="font-semibold">{{ auth.me?.name }}</div>
               <div class="text-sm text-muted">@{{ auth.me?.handle }}</div>
