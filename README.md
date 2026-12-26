@@ -18,17 +18,15 @@ Followed pages are kept in the fan's own `following` collection for the feed.
 
 ## Run locally
 
-Needs the SDK from the sibling `bazaar/` monorepo, built once:
-
-```sh
-cd ../bazaar && pnpm --filter @bzr/bazaar-types --filter @bzr/bazaar run build
-pnpm --filter @bzr/bazaar-frontend run build   # popups served by the mock
-node mock/src/mock.ts -i benefactor -u http://localhost:5173
-```
+Needs Node.js 24 or newer. The mock Bazaar comes with the Bazaar CLI, a dev dependency ([`@bzr/bazaar-cli`](https://www.npmjs.com/package/@bzr/bazaar-cli)):
 
 ```sh
 npm install
+npx bzr mock -i benefactor -n Benefactor -u http://localhost:5173   # mock Bazaar on localhost:3377
+```
+
+```sh
 VITE_APP_ID=benefactor npm run dev
 ```
 
-In mock mode, subscribing to a Creator plan and setting up payouts in the Bazaar popup complete immediately, and joining a tier needs no card.
+On the mock anyone can sell, and joining a tier needs no card.
