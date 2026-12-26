@@ -174,8 +174,10 @@ export const useStudioStore = defineStore('studio', () => {
     ])
     recipients.delete(me.id)
     const message = `${page.name} posted “${post.title}” on Benefactor`.slice(0, 250)
+    // A click opens the post
+    const path = `${import.meta.env.BASE_URL}u/${encodeURIComponent(me.handle)}/${encodeURIComponent(page.slug)}/p/${encodeURIComponent(post.id)}`
     const results = await Promise.allSettled(
-      [...recipients].map((recipientId) => bzrNotifications.create({ recipientId, message })),
+      [...recipients].map((recipientId) => bzrNotifications.create({ recipientId, message, path })),
     )
     const failed = results.filter((r) => r.status === 'rejected')
     if (failed.length > 0) console.error('Failed to notify', ...failed.map((r) => String(r.reason)))
